@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClaimED Digital Lost & Found</title>
+    <style>
+        :root {
+            --green-dark: #1b5e20;
+            --green-main: #2e7d32;
+            --green-glow: #4caf50;
+            --cream: #fff8e1;
+            --glass: rgba(255, 255, 255, 0.95);
+            --text: #1f2937;
+            --gray-bg: #e0e0e0;
+
+            /* Dark Mode Colors */
+            --dark-bg: #121212;
+            --dark-text: #ffffff;
+            --dark-glass: rgba(0, 0, 0, 0.8);
+            --dark-gray-bg: #333333;
+        }
+
+        /* RESET */
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(180deg, var(--cream), #fdfcf8);
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+            /* Smooth transition for dark mode */
+        }
+
+        body.dark-mode {
+            background: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        /* Dark Mode Styles */
+        .dark-mode header {
+            background: linear-gradient(135deg, #002b36, #003f52);
+            color: var(--dark-text);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.25);
+        }
+
+        .dark-mode .stat,
+        .dark-mode .card,
+        .dark-mode #login-container,
+        .dark-mode #online-users-list,
+        .dark-mode #chat-window,
+        .dark-mode #admin-panel,
+        .dark-mode .team-card {
+            background: var(--dark-glass);
+            color: var(--dark-text);
+            box-shadow: 0 15px 35px rgba(255, 255, 255, .12);
+        }
+
+        .dark-mode #items-container {
+            background: var(--dark-gray-bg);
+        }
+
+        .dark-mode .item {
+            background: #444444;
+            color: var(--dark-text);
+        }
+
+        .dark-mode input,
+        .dark-mode textarea {
+            background: #555555;
+            color: var(--dark-text);
+            border: 1px solid #777777;
+        }
+
+        .dark-mode #recent-users-list button {
+            background: #666666;
+            color: var(--dark-text);
+        }
+
+        .dark-mode #recent-users-list button:hover {
+            background-color: #888888;
+        }
+
+        /* PARTICLE CANVAS */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+        }
+
+        /* FLOATING BLOBS */
+        .blob {
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            background: linear-gradient(135deg, var(--green-main), var(--green-glow));
+            filter: blur(90px);
+            opacity: .6;
+            animation: float 12s infinite alternate ease-in-out;
+            z-index: -1;
+        }
+
+        .blob.b1 {
+            top: -120px;
+            left: -120px;
+        }
+
+        .blob.b2 {
+            bottom: -150px;
+            right: -150px;
+            animation-duration: 16s;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(0) translateX(0);
+            }
+
+            to {
+                transform: translateY(-80px) translateX(60px);
+            }
+        }
+
+        /* SCHOOL BACKGROUND GRID */
+        .school-environment {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .chalk-grid {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(46, 125, 50, .2) 1px, transparent 1px), linear-gradient(90deg, rgba(46, 125, 50, .2) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 30s linear infinite;
+        }
+
+        @keyframes gridMove {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 600px 600px;
+            }
+        }
+
+        /* FLOATING ITEMS RANDOM MOVEMENT */
+        .floating-items span,
+        .academic-icons span {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 1;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .floating-items span:hover,
+        .academic-icons span:hover {
+            transform: scale(1.5) rotate(360deg);
+        }
+
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+            background: linear-gradient(135deg, var(--green-dark), var(--green-main));
+            color: #fff;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+            overflow: hidden;
+        }
+
+        header .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+            background: rgba(255, 255, 255, 0.2);
+            animation: shapeMove linear infinite;
+        }
+
+        header .shape1 {
+            width: 80px;
+            height: 80px;
+            top: 10px;
+            left: 30px;
+            animation-duration: 18s;
+        }
+
+        header .shape2 {
+            width: 50px;
+            height: 50px;
+            top: 25px;
+            right: 50px;
+            animation-duration: 22s;
+        }
+
+        header .shape3 {
+            width: 100px;
+            height: 100px;
+            bottom: 10px;
+            left: 150px;
+            animation-duration: 20s;
+        }
+
+        @keyframes shapeMove {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(20px);
+            }
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .toggle {
+            cursor: pointer;
+            background: rgba(255, 255, 255, .2);
+            padding: .45rem .9rem;
+            border-radius: 20px;
+            font-size: .85rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* HERO */
+        .hero {
+            text-align: center;
+            padding: 4rem 1.5rem;
+            animation: fadeUp 1s ease;
+        }
+
+        .hero h2 {
+            font-size: 2.8rem;
+            color: var(--green-dark);
+        }
+
+        .hero p {
+            max-width: 720px;
+            margin: auto;
+            font-size: 1.2rem;
+        }
+
+        /* STATS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.2rem;
+            margin: 3rem auto;
+            max-width: 900px;
+        }
+
+        .stat {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-radius: 18px;
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, .12);
+            animation: fadeUp 1.2s ease;
+            position: relative;
+        }
+
+        .stat h3 {
+            font-size: 2rem;
+            color: var(--green-main);
+            margin: 0;
+        }
+
+        .stat::before {
+            content: "🎯";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5rem;
+            animation: floatIcon 2s infinite alternate;
+        }
+
+        @keyframes floatIcon {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* CARDS */
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 22px;
+            padding: 1.6rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .15);
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 1.4s ease;
+            cursor: pointer;
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent, rgba(76, 175, 80, .2), transparent);
+            transform: translateX(-100%);
+            transition: .6s;
+        }
+
+        .card:hover::after {
+            transform: translateX(100%);
+        }
+
+        .card .corner-icon {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 1;
+            top: 10px;
+            right: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .corner-icon {
+            transform: scale(1.5) rotate(360deg);
+        }
+
+        .card .hint {
+            font-size: 0.85rem;
+            color: var(--green-dark);
+            opacity: 0.7;
+            margin-top: 0.5rem;
+            animation: pulseHint 2s infinite alternate;
+        }
+
+        @keyframes pulseHint {
+            from {
+                opacity: 0.7;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* MINI CLASSROOM ELEMENTS INSIDE CARDS */
+        .card .sticky-note {
+            position: absolute;
+            background: yellow;
+            padding: .4rem .6rem;
+            border-radius: 6px;
+            font-size: .75rem;
+            color: #333;
+            font-weight: bold;
+            animation: floatNote 6s infinite alternate;
+            cursor: pointer;
+        }
+
+        @keyframes floatNote {
+            from {
+                transform: translate(0, 0) rotate(-3deg);
+            }
+
+            to {
+                transform: translate(15px, -10px) rotate(3deg);
+            }
+        }
+
+        .card .icon-inside {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: drift 8s infinite alternate;
+            cursor: pointer;
+        }
+
+        @keyframes drift {
+            from {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            to {
+                transform: translate(10px, -5px) rotate(360deg);
+            }
+        }
+
+        /* FORM */
+        label {
+            font-weight: 600;
+            margin-top: .8rem;
+            display: block;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: .7rem;
+            border-radius: 12px;
+            border: 1px solid #cbd5c0;
+            margin-top: .3rem;
+        }
+
+        button {
+            margin-top: 1rem;
+            width: 100%;
+            padding: .7rem;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--green-main), var(--green-glow));
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, .5);
+        }
+
+        /* FOUND ITEMS GRID */
+        #items-container {
+            background: var(--gray-bg);
+            border-radius: 18px;
+            padding: 1rem;
+            display: flex;
+            overflow-x: auto;
+            gap: 1rem;
+            min-height: 150px;
+            transition: 0.3s;
+            flex-wrap: nowrap;
+        }
+
+        #items-container.empty::before {
+            content: "No items yet";
+            color: #555;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 1rem;
+            opacity: 0.6;
+        }
+
+        /* INDIVIDUAL ITEM CARDS */
+        .item {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            width: 250px;
+        }
+
+        .item:hover {
+            transform: scale(1.05);
+        }
+
+        .item img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+
+        .item h4 {
+            margin: 0.5rem;
+            font-size: 0.95rem;
+            color: var(--green-dark);
+            /* Ensure text wraps within the container */
+            word-break: break-word;
+            overflow: hidden;
+        }
+
+        .item p {
+            margin: 0.2rem 0 0;
+            font-size: 0.8rem;
+            color: #555;
+            /* Ensure text wraps within the container */
+            word-break: break-word;
+            overflow: hidden;
+        }
+.delete-button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(255, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .item:hover .delete-button {
+            opacity: 1;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .submitted-by {
+            font-size: 0.7rem;
+            color: #777;
+            margin-top: 0.2rem;
+        }
+
+        /* TEAM SECTION */
+        .team-card {
+            background: var(--glass);
+            border-radius: 18px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card h3 {
+            text-align: center;
+            color: var(--green-dark);
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .team-card .member-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+
+        .team-card .member {
+            background: #f1f1f1;
+            padding: .6rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            color: var(--green-dark);
+            transition: .3s;
+            cursor: pointer;
+        }
+
+        .team-card .member:hover {
+            transform: scale(1.1);
+            background: #dcedc8;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--green-main);
+            color: white;
+            padding: .9rem 1.2rem;
+            border-radius: 14px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: .4s;
+            display: none;
+            /* Add this line to hide the toast */
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            opacity: .7;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* LOGIN STYLES */
+        #login-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+            text-align: center;
+        }
+
+        #login-container input {
+            margin: 0.5rem 0;
+        }
+
+        /* MEDIA QUERIES FOR RESPONSIVE DESIGN */
+        /* For smaller screens (phones) */
+        @media (max-width: 767px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat {
+                padding: 0.8rem;
+            }
+
+            .stat h3 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* For tablets */
+        @media (min-width: 768px) and (max-width: 991px) {
+            .grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        /* My Submissions Button Container */
+        .submissions-button-container {
+            display: flex;
+            gap: 1rem;
+            /* Add some space between the buttons */
+            margin-top: 1rem;
+            /* Adjust margin as needed */
+        }
+
+        /* My Submissions Button */
+        #mySubmissionsBtn,
+        #allSubmissionsBtn {
+            flex: 1;
+            /* Make buttons share available space equally */
+            margin-top: 0;
+            /* Remove the margin-top from individual buttons */
+            padding: .7rem;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--green-main), var(--green-glow));
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        #mySubmissionsBtn:hover,
+        #allSubmissionsBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, .5);
+        }
+
+        /* Side-by-Side Lists */
+        .list-container {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .list-container .card {
+            width: 50%;
+            /* Each card takes up 50% of the container width */
+            box-sizing: border-box;
+            /* Ensure padding doesn't affect width */
+        }
+
+        /* Found Status */
+        .found-status {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background-color: rgba(76, 175, 80, 0.8);
+            color: white;
+            padding: 0.2rem 0.4rem;
+            border-radius: 5px;
+            font-size: 0.7rem;
+        }
+
+        /* Toggle Found Button */
+        .toggle-found-button {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background-color: rgba(0, 123, 255, 0.7);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 0.2rem 0.4rem;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        /* Recent Users List */
+        #recent-users-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        #recent-users-list button {
+            background: #f0f0f0;
+            border: none;
+            padding: 0.5rem 0.8rem;
+            margin: 0.3rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            color: black;
+            /* Set text color to black */
+        }
+
+        #recent-users-list button:hover {
+            background-color: #ddd;
+        }
+
+        /* Style the list items side by side */
+        #recent-users-list {
+            display: flex;
+            flex-direction: row;
+            /* Arrange items in a row */
+            flex-wrap: wrap;
+            /* Allow items to wrap to the next line if needed */
+            justify-content: flex-start;
+            /* Align items to the start of the container */
+            align-items: center;
+            /* Vertically align items in the center */
+            padding: 0;
+            /* Remove default padding */
+            margin: 0;
+            /* Remove default margin */
+            list-style: none;
+            /* Remove bullet points */
+        }
+
+        /* Floating Chat Button */
+        #chat-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            /* Ensure it's above other elements */
+        }
+
+        #chat-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Online Users List */
+        #online-users-list {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+            z-index: 1001;
+            display: none;
+            /* Hidden by default */
+            width: 300px;
+            max-height: 400px;
+            overflow: auto;
+        }
+
+        #online-users-list h3 {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        #online-users-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #online-users-list li {
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #online-users-list li:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* Chat Window */
+        #chat-window {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+            z-index: 1002;
+            display: none;
+            /* Hidden by default */
+            width: 400px;
+            max-height: 500px;
+            overflow: auto;
+        }
+
+        #chat-window .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #ccc;
+        }
+
+        #chat-window .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+        #chat-window .chat-input-container {
+            display: flex;
+            flex-direction: column;
+            /* Stack input and button vertically */
+            margin-top: 0.5rem;
+        }
+
+        #chat-window .chat-input {
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+            /* Add some space between input and button */
+        }
+
+        #chat-window .chat-send-button {
+            background-color: var(--green-main);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Overlay */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        /* Admin Panel Styles */
+        #admin-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+            text-align: center;
+            z-index: 1003;
+            display: none;
+            width: 500px;
+            max-height: 600px;
+            overflow: auto;
+        }
+
+        #admin-panel button {
+            margin-top: 0.5rem;
+        }
+
+        /* User List Styles */
+        #user-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        #user-list li {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #user-list li:last-child {
+            border-bottom: none;
+        }
+
+        .item img {
+            max-width: 100%;
+            /* Ensure images don't overflow */
+            height: auto;
+            object-fit: cover;
+            /* Maintain aspect ratio */
+            cursor: zoom-in;
+            /* Change cursor to zoom */
+        }
+
+        /* Fullscreen Image Overlay */
+        #fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #fullscreen-overlay img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            /* Make sure the entire image is visible */
+        }
+
+        #fullscreen-overlay button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* New message notification */
+        .new-message-notification {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+
+    <div class="school-environment">
+        <div class="chalk-grid"></div>
+        <div class="floating-items">
+            <span>📄</span><span>✏️</span><span>📐</span><span>📘</span><span>🎒</span><span>🌍</span>
+        </div>
+        <div class="academic-icons">
+            <span>✏️</span><span>📐</span><span>📘</span><span>🎒</span>
+        </div>
+    </div>
+
+    <header>
+        <div class="shape shape1"></div>
+        <div class="shape shape2"></div>
+        <div class="shape shape3"></div>
+        <h1>ClaimED Digital Lost & Found</h1>
+        <div style="display: flex; gap: 10px;">
+            <div class="toggle" onclick="toggleDark()">🌙 Dark</div>
+            <button class="toggle" onclick="logout()">Logout</button>
+            <button id="admin-button" class="toggle" onclick="toggleAdminPanel()" style="display:none;">Admin</button>
+        </div>
+        <span id="online-count">Online: 0</span>
+        <!-- Online user count display -->
+    </header>
+
+    <section class="hero">
+        <h2>Lost it? Found it? ClaimED it.</h2>
+        <p>A next-generation student-built system that makes recovering lost items fast, fair, and transparent.</p>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <h3 id="total">0</h3>
+            <p>Items Reported</p>
+        </div>
+        <div class="stat">
+            <h3>24/7</h3>
+            <p>Accessible</p>
+        </div>
+        <div class="stat">
+            <h3>100%</h3>
+            <p>Student-Driven</p>
+        </div>
+    </section>
+
+    <main style="display:none;">
+        <div class="grid">
+            <div class="card">
+                <div class="corner-icon">✏️</div>
+                <h3>📦 Report Found Item</h3>
+                <label>Item Name</label>
+                <input id="foundName">
+                <label>Description</label>
+                <textarea id="foundDesc"></textarea>
+                <label>Photo</label>
+                <input type="file" id="foundImg" accept="image/*">
+                <button onclick="addFoundItem()">Submit</button>
+                <div class="hint">Tip: Add all details for faster retrieval!</div>
+                <div class="sticky-note" style="top:10px;right:15px;">Check location!</div>
+                <div class="sticky-note" style="bottom:15px;left:20px;">Add color, brand info!</div>
+                <div class="icon-inside" style="top:50px;left:60px;">📘</div>
+                <div class="icon-inside" style="bottom:60px;right:50px;">✏️</div>
+                <div class="icon-inside" style="top:80px;right:120px;">📌</div>
+            </div>
+
+            <div class="card">
+                <div class="corner-icon">📘</div>
+                <h3>🔍 Search Items</h3>
+                <input id="searchInput" placeholder="Search..." oninput="filterItems()">
+                <div class="hint">Tip: Type name, description, or keywords!</div>
+                <div class="sticky-note" style="top:15px;left:25px;">Try "Green ID Lace"</div>
+                <div class="icon-inside" style="bottom:50px;right:80px;">🎒</div>
+                <div class="icon-inside" style="top:60px;left:100px;">✏️</div>
+            </div>
+        </div>
+
+        <!-- My Submissions and All Submissions Buttons -->
+        <div class="submissions-button-container">
+            <button id="mySubmissionsBtn" onclick="showMySubmissions()">My Submissions</button>
+            <button id="allSubmissionsBtn" onclick="showAllSubmissions()">All Submissions</button>
+        </div>
+
+        <!-- Side-by-Side Lists -->
+        <div class="list-container">
+            <div class="card">
+                <div class="corner-icon">🎒</div>
+                <h3>📚 My Found Items</h3>
+                <div id="my-items-container" class="empty"></div>
+            </div>
+
+            <div class="card">
+                <div class="corner-icon">🎒</div>
+                <h3>📚 All Found Items</h3>
+                <div id="all-items-container" class="empty"></div>
+            </div>
+        </div>
+
+        <!-- TEAM CREDITS SECTION -->
+        <div class="team-card">
+            <h3>✨ Our Team ✨</h3>
+            <div class="member-list">
+                <div class="member">Atregenio</div>
+                <div class="member">Arabiana</div>
+                <div class="member">Dona</div>
+                <div class="member">Flor</div>
+                <div class="member">Ollares</div>
+                <div class="member">Cacho</div>
+                <div class="member">Paruan</div>
+                <div class="member">Ponce</div>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <footer>© 2026 ClaimED | Student Innovation Project</footer>
+
+    <div id="login-container">
+        <h2>Login</h2>
+        <p id="login-message" style="color: red;"></p>
+
+        <!-- Recent Users List -->
+        <div id="recent-users-list"></div>
+
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username"><br><br>
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password"><br><br>
+        <button onclick="login()">Login</button>
+        <button onclick="register()">Register</button>
+    </div>
+
+    <!-- Floating Chat Button -->
+    <button id="chat-button" onclick="toggleOnlineUsersList()">
+        💬
+        <span id="new-message-count" class="new-message-notification" style="display: none;">0</span>
+        <!-- New message notification -->
+    </button>
+
+    <!-- Online Users List -->
+    <div id="online-users-list">
+        <h3>Online Users</h3>
+        <ul id="users-list"></ul>
+        <button onclick="toggleOnlineUsersList()">Close</button>
+    </div>
+
+    <!-- Chat Window -->
+    <div id="chat-window" class="chat-window">
+        <div class="chat-header">
+            <span>Chat with <span id="chat-recipient"></span></span>
+            <button onclick="closeChat()">Close</button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type your message...">
+            <button class="chat-send-button" onclick="sendChatMessage()">Send</button>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay" class="overlay"></div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel">
+        <h2>Admin Panel</h2>
+        <button onclick="removeAllImages()">Remove All Images</button>
+        <h3>User List</h3>
+        <ul id="user-list"></ul>
+        <button onclick="toggleAdminPanel()">Close Admin Panel</button>
+    </div>
+
+    <!-- Fullscreen Image Overlay -->
+    <div id="fullscreen-overlay">
+        <img src="" alt="Fullscreen Image">
+        <button onclick="closeFullscreen()">X</button>
+    </div>
+
+    <script>
+        // Particle Effects (unchanged)
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        for (let i = 0; i < 200; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 4 + 1,
+                dx: (Math.random() - 0.5) * 1.5,
+                dy: (Math.random() - 0.5) * 1.5,
+                color: `hsl(${Math.random()*120+100},70%,50%)`
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.dx;
+                p.y += p.dy;
+                if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // System Logic (with chat functionality)
+        const MAX_ITEMS = 10;
+        const FOUND_ITEMS_KEY = 'sharedFoundItems';
+        const RECENT_USERS_KEY = 'recentUsers';
+        const CHAT_MESSAGES_KEY = 'chatMessages'; // Key for storing direct chat messages
+        const MAX_RECENT_USERS = 5;
+        const ADMIN_USERNAME = 'ponce'; // Set the admin username
+        const ADMIN_PASSWORD = 'ponce'; // Set the admin password
+
+        let foundItems = JSON.parse(localStorage.getItem(FOUND_ITEMS_KEY)) || [];
+        let recentUsers = JSON.parse(localStorage.getItem(RECENT_USERS_KEY)) || [];
+        let chatMessages = JSON.parse(localStorage.getItem(CHAT_MESSAGES_KEY)) || {}; // Load chat messages
+        let currentUsername = null;
+        let filteredItems = [];
+        let activeChatRecipient = null; // Track the user we're currently chatting with
+        let isAdmin = false; // Track if the logged-in user is an admin
+        let darkMode = false; // Track dark mode state
+        let users = JSON.parse(localStorage.getItem('users')) || {}; // Load users
+        let onlineUsers = new Set(); // Track online users
+        let newMessageCount = 0; // Track new messages
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function register() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            if (!username || !password) {
+                toast("Please enter a username and password.");
+                return;
+            }
+
+            if (users[username]) {
+                toast("Username already exists. Please choose a different username.");
+                return;
+            }
+
+            users[username] = password;
+            localStorage.setItem('users', JSON.stringify(users));
+            toast("Registration successful. Please log in.");
+        }
+
+        function login() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            const loginMessage = document.getElementById("login-message");
+
+            if (!username || !password) {
+                loginMessage.textContent = "Please enter a username and password.";
+                return;
+            }
+
+            if (!users[username] || users[username] !== password) {
+                loginMessage.textContent = "Invalid username or password.";
+                return;
+            }
+
+            currentUsername = username;
+            localStorage.setItem('loggedInUser', username);
+            updateRecentUsers(username);
+
+            // Check if the logged-in user is the admin
+            isAdmin = (username === ADMIN_USERNAME && password === ADMIN_PASSWORD);
+
+            // Show or hide the admin button based on admin status
+            document.getElementById("admin-button").style.display = isAdmin ? "inline-block" : "none";
+
+            // Hide login container and show main content
+            document.getElementById("login-container").style.display = "none";
+            document.querySelector("main").style.display = "block";
+
+            filterItems();
+            toast("Welcome to ClaimED Digital Lost & Found, " + currentUsername + "!");
+            showAllSubmissions();
+            showMySubmissions();
+
+            updateOnlineUsersList(); // Update the online users list after login
+
+            onlineUsers.add(currentUsername); // Add user to online list
+            updateOnlineCount();
+        }
+
+        function addFoundItem() {
+            const n = document.getElementById("foundName").value;
+            const d = document.getElementById("foundDesc").value;
+            const f = document.getElementById("foundImg").files[0];
+
+            if (!n || !d || !f) return toast("Complete all fields!");
+
+            const fileReader = new FileReader();
+            fileReader.onload = function(event) {
+                const imageDataUrl = event.target.result;
+
+                if (foundItems.length >= MAX_ITEMS) {
+                    foundItems.shift();
+                    toast("Maximum items reached. Removing the oldest item.");
+                }
+
+                const newItem = { // Store the new item in a variable
+                    n,
+                    d,
+                    img: imageDataUrl,
+                    username: currentUsername,
+                    found: false
+                };
+
+                foundItems.push(newItem);
+
+                localStorage.setItem(FOUND_ITEMS_KEY, JSON.stringify(foundItems));
+                filterItems();
+                total.textContent = foundItems.length;
+                toast("Item successfully added!");
+                document.getElementById("foundName").value = "";
+                document.getElementById("foundDesc").value = "";
+                document.getElementById("foundImg").value = "";
+
+                // Update the "My Submissions" list immediately
+                if (newItem.username === currentUsername) {
+                    renderMyItems(foundItems.filter(item => item.username === currentUsername));
+                }
+            };
+            fileReader.readAsDataURL(f);
+        }
+
+        function deleteItem(index) {
+            // Only allow deletion if the current user is the one who submitted the item or if the user is an admin
+            if (foundItems[index].username === currentUsername || isAdmin) {
+                foundItems.splice(index, 1);
+                localStorage.setItem(FOUND_ITEMS_KEY, JSON.stringify(foundItems));
+                filterItems();
+                total.textContent = foundItems.length;
+                toast("Item successfully deleted!");
+            } else {
+                toast("You are not authorized to delete this item.");
+            }
+        }
+
+        function toggleFoundStatus(index) {
+            foundItems[index].found = !foundItems[index].found;
+            localStorage.setItem(FOUND_ITEMS_KEY, JSON.stringify(foundItems));
+            filterItems();
+            toast(`Item marked as ${foundItems[index].found ? 'Found' : 'Not Found'}`);
+        }
+
+        // Admin Panel Functions
+        function toggleAdminPanel() {
+            const adminPanel = document.getElementById('admin-panel');
+            const overlay = document.getElementById('overlay');
+            adminPanel.style.display = adminPanel.style.display === 'block' ? 'none' : 'block';
+            overlay.style.display = overlay.style.display === 'block' ? 'none' : 'block';
+
+            // Update user list when admin panel is opened
+            if (adminPanel.style.display === 'block') {
+                renderUserList();
+            }
+        }
+
+        function removeAllImages() {
+            if (isAdmin) {
+                foundItems.forEach(item => {
+                    item.img = ''; // Clear the image data
+                });
+                localStorage.setItem(FOUND_ITEMS_KEY, JSON.stringify(foundItems));
+                filterItems();
+                toast("All images have been removed.");
+                toggleAdminPanel(); // Close the admin panel after execution
+            } else {
+                toast("You are not authorized to perform this action.");
+            }
+        }
+
+        function renderUserList() {
+            const userList = document.getElementById('user-list');
+            userList.innerHTML = '';
+
+            for (const username in users) {
+                if (users.hasOwnProperty(username)) {
+                    const password = users[username];
+                    const listItem = document.createElement('li');
+                    listItem.innerHTML = `
+                        <span>${username}</span>
+                        <span>Password: ${password}</span>
+                    `;
+                    userList.appendChild(listItem);
+                }
+            }
+        }
+
+        // Direct Chat Functions
+        function toggleOnlineUsersList() {
+            const onlineUsersList = document.getElementById('online-users-list');
+            const overlay = document.getElementById('overlay');
+            onlineUsersList.style.display = onlineUsersList.style.display === 'block' ? 'none' : 'block';
+            overlay.style.display = overlay.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function openChat(recipient) {
+            activeChatRecipient = recipient;
+            document.getElementById('chat-recipient').textContent = recipient;
+            document.getElementById('chat-window').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+            displayChatMessages();
+            toggleOnlineUsersList(); // Close the online users list
+        }
+
+        function closeChat() {
+            document.getElementById('chat-window').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+            activeChatRecipient = null;
+        }
+
+        function sendChatMessage() {
+            if (!activeChatRecipient) return;
+
+            const messageInput = document.getElementById('chat-input');
+            const message = messageInput.value.trim();
+
+            if (message !== '') {
+                const chatKey = getChatKey(currentUsername, activeChatRecipient);
+
+                if (!chatMessages[chatKey]) {
+                    chatMessages[chatKey] = [];
+                }
+
+                // Store the message with sender and timestamp
+                const newMessage = {
+                    sender: currentUsername,
+                    text: message,
+                    timestamp: new Date().getTime()
+                };
+
+                chatMessages[chatKey].push(newMessage);
+                localStorage.setItem(CHAT_MESSAGES_KEY, JSON.stringify(chatMessages));
+
+                messageInput.value = '';
+                displayChatMessages();
+                showNewMessageNotification(); // Show notification
+            }
+        }
+
+        function displayChatMessages() {
+            if (!activeChatRecipient) return;
+
+            const chatKey = getChatKey(currentUsername, activeChatRecipient);
+            const messages = chatMessages[chatKey] || [];
+            const chatMessagesDiv = document.getElementById('chat-messages');
+            chatMessagesDiv.innerHTML = '';
+
+            // Sort messages by timestamp
+            messages.sort((a, b) => a.timestamp - b.timestamp);
+
+            messages.forEach(msg => {
+                const messageClass = msg.sender === currentUsername ? 'sent' : 'received';
+                const messageHTML = `
+                    <div class="chat-message ${messageClass}">
+                        <strong>${msg.sender}:</strong> ${msg.text}
+                    </div>
+                `;
+                chatMessagesDiv.innerHTML += messageHTML;
+            });
+
+            chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight; // Scroll to bottom
+        }
+
+        function getChatKey(user1, user2) {
+            const sortedUsers = [user1, user2].sort();
+            return `${sortedUsers[0]}-${sortedUsers[1]}`;
+        }
+
+        function updateOnlineUsersList() {
+            const users = JSON.parse(localStorage.getItem('users')) || {};
+            const usersList = document.getElementById('users-list');
+            usersList.innerHTML = '';
+
+            // Create a list of users, excluding the current user
+            Object.keys(users).forEach(user => {
+                if (user !== currentUsername) {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = user;
+                    listItem.onclick = function() {
+                        openChat(user);
+                    };
+                    usersList.appendChild(listItem);
+                }
+            });
+        }
+
+        function renderMyItems(itemsToRender = foundItems) {
+            const container = document.getElementById('my-items-container');
+            container.innerHTML = "";
+            if (itemsToRender.length === 0) {
+                container.classList.add('empty');
+                return;
+            } else {
+                container.classList.remove('empty');
+            }
+
+            itemsToRender.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('item');
+
+                // Conditionally show delete button based on the submitter or if the user is an admin
+                let deleteButton = '';
+                if (item.username === currentUsername || isAdmin) {
+                    deleteButton = `<button class="delete-button" onclick="deleteItem(${index})">X</button>`;
+                }
+
+                itemDiv.innerHTML = `
+                    <img src="${item.img}" alt="${item.n}" ondblclick="openFullscreen(this.src)">
+                    <div class="item-details">
+                        <h4>${item.n}</h4>
+                        <p>${item.d}</p>
+                        <p class="submitted-by">Submitted by: ${item.username}</p>
+                    </div>
+                    ${deleteButton}
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function renderAllItems(itemsToRender = foundItems) {
+            const container = document.getElementById('all-items-container');
+            container.innerHTML = "";
+            if (itemsToRender.length === 0) {
+                container.classList.add('empty');
+                return;
+            } else {
+                container.classList.remove('empty');
+            }
+
+            itemsToRender.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('item');
+
+                // Conditionally show delete button based on the submitter or if the user is an admin
+                let deleteButton = '';
+                if (item.username === currentUsername || isAdmin) {
+                    deleteButton = `<button class="delete-button" onclick="deleteItem(${index})">X</button>`;
+                }
+
+                itemDiv.innerHTML = `
+                    <img src="${item.img}" alt="${item.n}" ondblclick="openFullscreen(this.src)">
+                    <div class="item-details">
+                        <h4>${item.n}</h4>
+                        <p>${item.d}</p>
+                        <p class="submitted-by">Submitted by: ${item.username}</p>
+                    </div>
+                    <label>
+                        Found:
+                        <input type="checkbox" ${item.found ? 'checked' : ''} onchange="toggleFoundStatus(${index})">
+                    </label>
+                    ${deleteButton}
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function filterItems() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            filteredItems = foundItems.filter(item => {
+                return (
+                    item.n.toLowerCase().includes(searchTerm) || item.d.toLowerCase().includes(searchTerm)
+                );
+            });
+            renderAllItems(filteredItems);
+            renderMyItems(foundItems.filter(item => item.username === currentUsername)); // Keep "My Submissions" updated
+        }
+
+        function toggleDark() {
+            darkMode = !darkMode;
+            document.body.classList.toggle("dark-mode", darkMode);
+            localStorage.setItem('darkMode', darkMode);
+        }
+
+        function showMySubmissions() {
+            const myItems = foundItems.filter(item => item.username === currentUsername);
+            renderMyItems(myItems); // Render only the current user's items
+        }
+
+        function showAllSubmissions() {
+            renderAllItems(foundItems); // Render all items
+        }
+
+        const total = document.getElementById("total");
+        total.textContent = foundItems.length;
+
+        function logout() {
+            localStorage.removeItem('loggedInUser');
+            currentUsername = null;
+            isAdmin = false; // Reset admin status on logout
+            document.querySelector("main").style.display = "none";
+            document.getElementById("login-container").style.display = "block";
+            document.getElementById("admin-button").style.display = "none"; // Hide the admin button on logout
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+            toast("You have been logged out.");
+
+            onlineUsers.delete(currentUsername); // Remove user from online list
+            updateOnlineCount();
+        }
+
+        function updateRecentUsers(username) {
+            const users = JSON.parse(localStorage.getItem('users')) || {};
+            if (!recentUsers.includes(username)) {
+                recentUsers.push(username);
+                if (recentUsers.length > MAX_RECENT_USERS) {
+                    recentUsers.shift();
+                }
+                localStorage.setItem(RECENT_USERS_KEY, JSON.stringify(recentUsers));
+                displayRecentUsers();
+            }
+        }
+
+        function displayRecentUsers() {
+            const recentUsersList = document.getElementById('recent-users-list');
+            recentUsersList.innerHTML = '';
+
+            recentUsers.forEach(user => {
+                const userButton = document.createElement('button');
+                userButton.textContent = user;
+                userButton.onclick = function() {
+                    document.getElementById('username').value = user;
+
+                    const users = JSON.parse(localStorage.getItem('users')) || {};
+                    if (users[user]) {
+                        document.getElementById('password').value = users[user];
+                    } else {
+                        document.getElementById('password').value = '';
+                    }
+                };
+                recentUsersList.appendChild(userButton);
+            });
+        }
+
+        // Initial setup
+        document.querySelector("main").style.display = "none";
+        const storedUsername = localStorage.getItem('loggedInUser');
+
+        if (storedUsername) {
+            currentUsername = storedUsername;
+            document.getElementById("login-container").style.display = "none";
+            document.querySelector("main").style.display = "block";
+
+            // Check if the stored user is the admin
+            if (storedUsername === ADMIN_USERNAME && users[ADMIN_USERNAME] === ADMIN_PASSWORD) {
+                isAdmin = true;
+                document.getElementById("admin-button").style.display = "inline-block";
+            }
+
+            filterItems();
+            toast("Welcome back to ClaimED Digital Lost & Found, " + currentUsername + "!");
+            showAllSubmissions()
+            showMySubmissions()
+
+            onlineUsers.add(currentUsername); // Add user to online list
+            updateOnlineCount();
+        } else {
+            filterItems();
+            renderAllItems(foundItems)
+        }
+
+        // Display recent users on page load
+        displayRecentUsers();
+
+        // Initialize online users list on page load
+        updateOnlineUsersList();
+
+        // Apply dark mode if previously enabled
+        if (localStorage.getItem('darkMode') === 'true') {
+            darkMode = true;
+            document.body.classList.add("dark-mode");
+        }
+
+        // Function to open image in fullscreen
+        function openFullscreen(imgSrc) {
+            const overlay = document.getElementById('fullscreen-overlay');
+            const img = overlay.querySelector('img');
+            img.src = imgSrc;
+            overlay.style.display = 'flex';
+        }
+
+        // Function to close fullscreen image
+        function closeFullscreen() {
+            document.getElementById('fullscreen-overlay').style.display = 'none';
+        }
+
+        // Function to update online user count
+        function updateOnlineCount() {
+            const onlineCountSpan = document.getElementById('online-count');
+            onlineCountSpan.textContent = `Online: ${onlineUsers.size}`;
+        }
+
+        // Function to show new message notification
+        function showNewMessageNotification() {
+            newMessageCount++;
+            const notificationSpan = document.getElementById('new-message-count');
+            notificationSpan.textContent = newMessageCount;
+            notificationSpan.style.display = 'inline';
+        }
+
+        // Function to clear new message notification
+        function clearNewMessageNotification() {
+            newMessageCount = 0;
+            const notificationSpan = document.getElementById('new-message-count');
+            notificationSpan.style.display = 'none';
+        }
+
+        // Event listener to clear notification when chat button is clicked
+        document.getElementById('chat-button').addEventListener('click', clearNewMessageNotification);
+
+        // Update online count on page load
+        updateOnlineCount();
+    </script>
+</body>
+
+</html>
